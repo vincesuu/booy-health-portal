@@ -115,7 +115,7 @@ export default function DashboardPage({
       {/* 12-Column Bento Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Stat Card 1: Bookings Today */}
-        <div className="lg:col-span-3 solid-card p-5">
+        <div className="workspace-stat-card lg:col-span-3 solid-card p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-[#64748B] dark:text-slate-400">
               Bookings Today
@@ -133,7 +133,7 @@ export default function DashboardPage({
         </div>
 
         {/* Stat Card 2: Completed */}
-        <div className="lg:col-span-3 solid-card p-5">
+        <div className="workspace-stat-card lg:col-span-3 solid-card p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-[#64748B] dark:text-slate-400">
               Completed
@@ -151,7 +151,7 @@ export default function DashboardPage({
         </div>
 
         {/* Stat Card 3: High-Risk No-Shows (Reference) */}
-        <div className="lg:col-span-3 solid-card p-5">
+        <div className="workspace-stat-card lg:col-span-3 solid-card p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-[#64748B] dark:text-slate-400">
               High-Risk No-Shows (Ref.)
@@ -169,7 +169,7 @@ export default function DashboardPage({
         </div>
 
         {/* Stat Card 4: Walk-ins Added */}
-        <div className="lg:col-span-3 solid-card p-5">
+        <div className="workspace-stat-card lg:col-span-3 solid-card p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-[#64748B] dark:text-slate-400">
               Walk-ins Added
@@ -249,6 +249,8 @@ export default function DashboardPage({
               filteredQueue.map((apt) => (
                 <div
                   key={apt.id}
+                  data-service={apt.service}
+                  data-workspace-card="appointment"
                   className="print-break-avoid rounded-xl border border-slate-200 dark:border-slate-800 bg-[#F8FAFC]/70 dark:bg-slate-900/60 p-4 flex flex-col gap-3"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
@@ -336,6 +338,8 @@ export default function DashboardPage({
                 riskAlerts.map((apt) => (
                   <div
                     key={apt.id}
+                    data-service={apt.service}
+                    data-workspace-card="appointment"
                     className="rounded-xl border border-slate-200 dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-900/70 p-3.5 space-y-2.5"
                   >
                     <div className="flex items-start justify-between gap-2">

@@ -205,6 +205,8 @@ export default function ScheduleManagerPage({
                     day.dayAppointments.map((apt) => (
                       <div
                         key={apt.id}
+                        data-service={apt.service}
+                        data-workspace-card="appointment"
                         className="rounded-xl border border-slate-200 dark:border-slate-800 px-3 py-2 flex items-center justify-between gap-2 text-xs"
                       >
                         <div className="min-w-0">

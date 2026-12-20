@@ -1,0 +1,48 @@
+/* Imported by ResidentLayout: these tokens never affect the staff workspace. */
+.resident-shell {
+  --ambient-base: #F0F6FF;
+  --ambient-mesh: radial-gradient(ellipse at 8% 12%, #DCEEFF 0%, transparent 62%), radial-gradient(ellipse at 94% 62%, #D5F3F0 0%, transparent 65%), linear-gradient(135deg, #DCEEFF, #F0F6FF 48%, #D5F3F0);
+  /* Solid fallbacks for browsers without backdrop-filter support. */
+  --glass-bg: #FFFFFF;
+  --glass-border: #D1E0EF;
+  --glass-filter: none;
+  --glass-shadow: 0 10px 30px #254B7912, inset 0 1px 0 #FFFFFFB3;
+  --nested-surface: #FFFFFFF5;
+  --control-surface: #FFFFFF;
+}
+.dark .resident-shell {
+  --ambient-base: #101D31;
+  --ambient-mesh: radial-gradient(ellipse at 8% 12%, #2A4669 0%, transparent 62%), radial-gradient(ellipse at 94% 62%, #204450 0%, transparent 65%), linear-gradient(135deg, #152D4B, #101D31 48%, #172D40);
+  --glass-bg: #0F172A;
+  --glass-border: #51657F;
+  --glass-shadow: 0 12px 32px #02061733, inset 0 1px 0 #D5E5FF14;
+  --nested-surface: #111D31F5;
+  --control-surface: #0F1C30;
+}
+@supports ((backdrop-filter: blur(14px)) or (-webkit-backdrop-filter: blur(14px))) {
+  .resident-shell {
+    --glass-bg: rgba(255, 255, 255, .68);
+    --glass-border: rgba(255, 255, 255, .85);
+    --glass-filter: blur(14px);
+  }
+  .dark .resident-shell {
+    --glass-bg: rgba(15, 23, 42, .68);
+    --glass-border: rgba(184, 205, 234, .32);
+    --glass-filter: blur(14px);
+  }
+}
+/* Feed cards are standalone surfaces; retain their category-colored left edge. */
+.resident-shell .announcement-card.announcement-card--feed {
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+}
+/* Nested calendar panels and form controls retain their existing solid surfaces. */
+@media print {
+  .resident-shell .announcement-card.announcement-card--feed {
+    background: #FFFFFF !important;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

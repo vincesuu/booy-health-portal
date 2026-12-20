@@ -4,7 +4,7 @@ import useServiceQuery from '../hooks/useServiceQuery';
 import { useApp } from '../context/AppContext';
 import { createAppointment, getBookingOptions, slotsLeft } from '../services/appointmentService';
 
-export default function StaffBookingDialog({ date, onClose }) {
+export default function StaffBookingDialog({ date, timeSlot, onClose }) {
   const { staffSession, showToast } = useApp();
   const query = useServiceQuery(getBookingOptions);
   const onCreateAppointment = async (payload) => {
@@ -13,7 +13,7 @@ export default function StaffBookingDialog({ date, onClose }) {
   };
   return (
     <QueryState query={query}>
-      {({ slots }) => <AssistedBookingModal isOpen defaultDate={date} onClose={onClose}
+      {({ slots }) => <AssistedBookingModal isOpen defaultDate={date} defaultTimeSlot={timeSlot} onClose={onClose}
         onCreateAppointment={onCreateAppointment} getSlotsLeft={(day, service) => slotsLeft(slots, day, service)} />}
     </QueryState>
   );

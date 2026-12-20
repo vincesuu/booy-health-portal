@@ -1,0 +1,68 @@
+/* Start solid: unsupported browsers never receive a translucent surface. */
+:root {
+  --ambient-base: #F2F7FC;
+  --ambient-mesh: radial-gradient(ellipse at 8% 4%, #CBE5FA80, transparent 52%), radial-gradient(ellipse at 96% 35%, #C9EEE54D, transparent 55%), linear-gradient(135deg, #F1F7FD, #FCFDFE 55%, #EFF8F8);
+  --glass-bg: #FFFFFF;
+  --glass-border: #D5E2EF;
+  --glass-filter: none;
+  --glass-shadow: 0 8px 28px #18335B0A, inset 0 1px 0 #FFFFFF80;
+  --nested-surface: #FFFFFFF2;
+  --control-surface: #FFFFFF;
+}
+.dark {
+  --ambient-base: #0B1424;
+  --ambient-mesh: radial-gradient(ellipse at 8% 4%, #29497933, transparent 52%), radial-gradient(ellipse at 94% 40%, #254A6633, transparent 55%), linear-gradient(135deg, #0B1424, #101D32 55%, #0C1929);
+  --glass-bg: #0F172A;
+  --glass-border: #34445D;
+  --glass-shadow: 0 8px 28px #02061729, inset 0 1px 0 #CBD5E109;
+  --nested-surface: #111D31F5;
+  --control-surface: #0F1C30;
+}
+@supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+  :root { --glass-bg: rgba(255, 255, 255, .78); --glass-border: rgba(255, 255, 255, .7); --glass-filter: blur(12px); }
+  .dark { --glass-bg: rgba(15, 23, 42, .72); --glass-border: rgba(148, 163, 184, .2); }
+}
+html, body { background-color: var(--ambient-base); }
+.ambient-canvas { background-color: var(--ambient-base); background-image: var(--ambient-mesh); }
+.solid-card, .glass-panel, .resident-header, .announcements-filters, .booking-calendar {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+}
+.solid-card { border-radius: 16px; }
+.resident-header { border-width: 0 0 1px; }
+.admin-topbar { background: transparent; }
+.announcements-feed, .dark .announcements-feed { background: transparent; }
+.announcements-filters, .dark .announcements-filters { background: var(--glass-bg); border-width: 0 0 1px; box-shadow: none; }
+.resident-nav, .dark .resident-nav { background: var(--glass-bg); border-color: var(--glass-border); }
+/* Glass only once per group: controls and inner cards remain crisp. */
+.solid-card .solid-card, .solid-card .glass-panel, .solid-card .booking-calendar,
+.glass-panel .solid-card { background: var(--nested-surface); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+.booking-calendar, .dark .booking-calendar { background: var(--glass-bg); border-color: var(--glass-border); }
+.solid-card .booking-calendar { background: var(--nested-surface); }
+.announcement-card.announcement-card--feed,
+.announcement-card.announcement-card--feed.announcement-tone--tuli,
+.announcement-card.announcement-card--feed.announcement-tone--vaccine,
+.announcement-card.announcement-card--feed.announcement-tone--schedule,
+.dark .announcement-card.announcement-card--feed,
+.dark .announcement-card.announcement-card--feed.announcement-tone--tuli,
+.dark .announcement-card.announcement-card--feed.announcement-tone--vaccine,
+.dark .announcement-card.announcement-card--feed.announcement-tone--schedule { background: var(--glass-bg); border-top-color: var(--glass-border); border-right-color: var(--glass-border); border-bottom-color: var(--glass-border); }
+.portal-input, input:not([type="checkbox"]):not([type="radio"]), select, textarea { background-color: var(--control-surface); }
+.portal-button, [class~="bg-[#2563EB]"], .announcements-book-cta, .feed-card-book-link,
+.calendar-day--selected, .dark .calendar-day--selected { background-color: #1E56D4; }
+.portal-button { border-color: #1E56D4; }
+.portal-modal::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* Static gradients and blur, with no full-screen fixed filter or blur animation. */
+@media (max-width: 1023px) {
+  .announcements-filters { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--nested-surface); }
+}
+@media print {
+  .ambient-canvas { background: #fff !important; }
+  .solid-card, .glass-panel, .booking-calendar, .announcements-filters {
+    background: #fff !important; box-shadow: none !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+}

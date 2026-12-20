@@ -11,7 +11,7 @@ export default function TopBar({
   activeUserLabel,
 }) {
   return (
-    <header className="no-print sticky top-0 z-30 px-4 sm:px-6 pt-4 pb-2 bg-[#F8FAFC]/90 dark:bg-[#0B1220]/90 backdrop-blur-sm">
+    <header className="admin-topbar no-print sticky top-0 z-30 px-4 sm:px-6 pt-4 pb-2">
       <div className="solid-card px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <button

@@ -1,0 +1,167 @@
+/* Staff-only presentation. Resident surfaces and shared component behavior stay unchanged. */
+.admin-workspace {
+  --ambient-base: #F7F7F6;
+  --ambient-mesh: none;
+  --glass-bg: #FFFFFF;
+  --glass-border: #E5E7EB;
+  --glass-filter: none;
+  --glass-shadow: 0 2px 6px #20263004;
+  --nested-surface: #FFFFFF;
+  --control-surface: #FFFFFF;
+  --workspace-sidebar: #F1F0EE;
+  --workspace-text: #29313D;
+  --workspace-muted: #626B78;
+  --workspace-accent: #FB805C;
+  --workspace-accent-text: #332018;
+  --workspace-link: #AD4226;
+  --workspace-peach: #FFF0E9;
+  --workspace-hover: #F6F5F3;
+  color: var(--workspace-text);
+}
+.dark .admin-workspace {
+  --ambient-base: #121A25;
+  --glass-bg: #1B2533;
+  --glass-border: #344152;
+  --glass-shadow: 0 2px 6px #0000000A;
+  --nested-surface: #1B2533;
+  --control-surface: #16202D;
+  --workspace-sidebar: #17212E;
+  --workspace-text: #E9EDF4;
+  --workspace-muted: #B0BBCB;
+  --workspace-accent: #F99A79;
+  --workspace-accent-text: #332018;
+  --workspace-link: #FFB397;
+  --workspace-peach: #3D2B28;
+  --workspace-hover: #263242;
+}
+.admin-workspace .solid-card,
+.admin-workspace .glass-panel {
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.admin-workspace aside > .glass-panel,
+.admin-workspace aside.glass-panel {
+  background: var(--workspace-sidebar);
+  box-shadow: none;
+}
+.admin-workspace nav[aria-label="Primary navigation"] a {
+  position: relative;
+  color: var(--workspace-text);
+  font-weight: 500;
+  border-radius: 10px;
+}
+.admin-workspace nav[aria-label="Primary navigation"] a:hover {
+  background: var(--glass-bg);
+}
+.admin-workspace nav[aria-label="Primary navigation"] a[aria-current="page"] {
+  background: var(--glass-bg);
+  color: var(--workspace-text);
+  box-shadow: 0 1px 3px #20263006;
+}
+.admin-workspace nav[aria-label="Primary navigation"] a[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--workspace-accent);
+}
+.admin-workspace nav[aria-label="Primary navigation"] a[aria-current="page"] svg {
+  color: var(--workspace-link);
+}
+.admin-workspace nav[aria-label="Primary navigation"] > p {
+  background: var(--workspace-peach);
+  border-color: var(--glass-border);
+  color: var(--workspace-link);
+  border-radius: 999px;
+}
+.admin-workspace [class~="text-[#0F172A]"],
+.admin-workspace [class~="dark:text-white"] { color: var(--workspace-text); }
+.admin-workspace [class~="text-[#64748B]"] { color: var(--workspace-muted); }
+.admin-workspace [class~="text-[#2563EB]"] { color: var(--workspace-link); }
+.admin-workspace [class~="bg-[#2563EB]/10"] { background-color: var(--workspace-peach); }
+.admin-workspace [class*="border-slate-"] { border-color: var(--glass-border); }
+.admin-workspace [class~="bg-[#F8FAFC]"],
+.admin-workspace [class~="bg-[#F8FAFC]/70"] { background-color: var(--workspace-hover); }
+.admin-workspace .portal-button,
+.admin-workspace [class~="bg-[#2563EB]"]:not([aria-current="page"]) {
+  background-color: var(--workspace-accent);
+  border-color: var(--workspace-accent);
+  color: var(--workspace-accent-text);
+  box-shadow: none;
+}
+.admin-workspace .portal-button:hover,
+.admin-workspace button[class~="bg-[#2563EB]"]:hover { filter: brightness(.96); }
+.admin-workspace .portal-button:hover:not(:disabled) { background-color: var(--workspace-accent); }
+.admin-workspace button[class~="bg-[#2563EB]"] { border-radius: 999px; }
+.admin-workspace [class~="border-[#2563EB]"] { border-color: var(--workspace-accent); }
+.admin-workspace [class*="backdrop-blur"] {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.admin-workspace .portal-button,
+.admin-workspace .portal-secondary { border-radius: 999px; }
+.admin-workspace input:not([type="checkbox"]):not([type="radio"]),
+.admin-workspace select,
+.admin-workspace textarea {
+  background-color: var(--control-surface);
+  border-color: var(--glass-border);
+  color: var(--workspace-text);
+}
+.admin-workspace input::placeholder,
+.admin-workspace textarea::placeholder { color: var(--workspace-muted); opacity: 1; }
+.admin-workspace input[type="search"],
+.admin-workspace input[placeholder*="Search"] { border-radius: 999px; }
+.admin-workspace :is(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--workspace-link);
+  outline-offset: 3px;
+}
+.admin-workspace .workspace-stat-card { padding: 24px; }
+.admin-workspace .workspace-stat-card > p.text-3xl {
+  font-size: 2.25rem;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -.035em;
+  color: var(--workspace-text);
+  font-variant-numeric: tabular-nums;
+}
+.admin-workspace .workspace-stat-card .rounded-xl { border-radius: 999px; }
+.admin-workspace table th {
+  color: var(--workspace-muted);
+  font-weight: 600;
+  background: var(--workspace-hover);
+}
+.admin-workspace tbody tr:hover { background: var(--workspace-hover); }
+.admin-workspace [data-workspace-card="appointment"] {
+  --appointment-tint: #EDF4FF;
+  --appointment-edge: #78A5EA;
+  background: var(--appointment-tint);
+  border-color: var(--glass-border);
+  border-left: 3px solid var(--appointment-edge);
+  box-shadow: none;
+}
+.admin-workspace [data-workspace-card][data-service="Immunization"] {
+  --appointment-tint: #EAF8F0;
+  --appointment-edge: #69B990;
+}
+.admin-workspace [data-workspace-card][data-service="Prenatal/Maternal"] {
+  --appointment-tint: #F3EDFC;
+  --appointment-edge: #B08BDA;
+}
+.admin-workspace [data-workspace-card][data-service="Follow-up"] {
+  --appointment-tint: #FFF5E5;
+  --appointment-edge: #DBAB58;
+}
+.dark .admin-workspace [data-workspace-card="appointment"] { --appointment-tint: #202F44; --appointment-edge: #79A5DD; }
+.dark .admin-workspace [data-workspace-card][data-service="Immunization"] { --appointment-tint: #203A32; --appointment-edge: #70BB98; }
+.dark .admin-workspace [data-workspace-card][data-service="Prenatal/Maternal"] { --appointment-tint: #322B44; --appointment-edge: #B69ADA; }
+.dark .admin-workspace [data-workspace-card][data-service="Follow-up"] { --appointment-tint: #3A3226; --appointment-edge: #DCB677; }
+.admin-workspace .recharts-wrapper [fill="#2563EB"] { fill: var(--workspace-accent); }
+@media print {
+  .admin-workspace { --workspace-text: #29313D; --workspace-muted: #626B78; }
+}

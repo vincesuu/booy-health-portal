@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CalendarDays, MapPin, Megaphone, Pause, Play, Radio, Scissors, Syringe } from 'lucide-react';
+import { ArrowRight, CalendarDays, MapPin, Megaphone, Pause, Play, Scissors, Syringe } from 'lucide-react';
 import AnnouncementCard from '../components/AnnouncementCard';
 import PrivacyNotice from '../components/PrivacyNotice';
 import QueryState from '../components/QueryState';
@@ -33,12 +33,11 @@ function CommunityHero() {
     <div className="announcements-hero-copy">
       <div className="hero-editorial">
         <p className="hero-eyebrow">BALITA UG PAHIBALO</p>
-        <h2>Health Announcements<br /><span>&amp; Advisories</span></h2>
-        <p className="hero-description">Staying connected with Puroks 1–7 for community health drives, vaccination campaigns, and urgent medical scheduling updates in Tagbilaran City, Bohol.</p>
+        <h1>Barangay Announcements</h1>
+        <p className="hero-description">Community health drives, vaccination schedules, and clinic advisories for Puroks 1–7.</p>
       </div>
       <div className="hero-footer">
         <p className="hero-location"><MapPin className="w-3.5 h-3.5" />Barangay Booy • Tagbilaran City, Bohol</p>
-        <div className="hero-live-badge"><span className="notice-live-dot" aria-hidden="true" /><span>Active Health Drives <span aria-hidden="true">•</span> Real-time Updates</span><Radio className="w-5 h-5 shrink-0" /></div>
       </div>
     </div>
   </section>;
@@ -52,18 +51,15 @@ export default function ResidentAnnouncementsPage() {
   return <div className="resident-announcements-page">
     <CommunityHero />
     <section className="announcements-feed" aria-label="Resident announcements feed" tabIndex="0">
-      <div className="announcements-feed-heading">
-        <p className="feed-eyebrow"><Megaphone className="w-4 h-4" />The community board</p>
-        <h1>Barangay Announcements</h1>
-        <p className="feed-introduction">A healthier community starts with staying informed. Here’s what’s happening in Barangay Booy.</p>
-        <Link to="/resident" className="announcements-book-cta"><CalendarDays aria-hidden="true" /><span>Book a Health Center Visit</span><ArrowRight aria-hidden="true" /></Link>
-      </div>
+      <div className="announcements-feed-toolbar">
       <div className="announcements-filters" role="group" aria-label="Filter announcements by category">
         {FILTERS.map((filter) => {
           const Icon = FILTER_ICONS[filter];
           return <button key={filter} type="button" aria-pressed={category === filter}
             onClick={() => { setCategory(filter); setHasFiltered(true); }}><Icon aria-hidden="true" />{filter}</button>;
         })}
+      </div>
+        <Link to="/resident" className="announcements-book-cta"><CalendarDays aria-hidden="true" /><span>Book a Health Center Visit</span><ArrowRight aria-hidden="true" /></Link>
       </div>
       <QueryState query={query}>{({ items, purok }) => {
         const filtered = items.filter((item) => category === 'All' || (category === 'Advisories'

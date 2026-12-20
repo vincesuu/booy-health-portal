@@ -8,6 +8,7 @@ export default function AssistedBookingModal({
   onCreateAppointment,
   getSlotsLeft,
   defaultDate = TODAY_ISO,
+  defaultTimeSlot = '09:00 AM',
 }) {
   const [fullName, setFullName] = useState('');
   const [age, setAge] = useState('');
@@ -16,7 +17,7 @@ export default function AssistedBookingModal({
   const [contact, setContact] = useState('');
   const [service, setService] = useState('General Consultation');
   const [date, setDate] = useState(defaultDate);
-  const [timeSlot, setTimeSlot] = useState('09:00 AM');
+  const [timeSlot, setTimeSlot] = useState(defaultTimeSlot);
   const [bookingMode, setBookingMode] = useState('Walk-in');
   const [consent, setConsent] = useState(true);
   const [error, setError] = useState('');

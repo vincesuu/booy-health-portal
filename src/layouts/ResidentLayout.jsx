@@ -7,6 +7,7 @@ import { useApp } from '../context/AppContext';
 import useAppointmentActions from '../hooks/useAppointmentActions';
 import { rescheduleAppointment } from '../services/appointmentService';
 import BooyLogo from '../components/BooyLogo';
+import '../styles/resident-glass.css';
 
 export default function ResidentLayout() {
   const { residentSession, darkMode, toggleDarkMode, showToast } = useApp();
@@ -31,8 +32,8 @@ export default function ResidentLayout() {
   };
 
   return (
-    <div ref={shellRef} className="resident-shell min-h-screen bg-[#F8FAFC] dark:bg-[#0B1220] text-[#0F172A] dark:text-white">
-      <header ref={headerRef} className="resident-header no-print border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827]">
+    <div ref={shellRef} className="resident-shell ambient-canvas min-h-screen text-[#0F172A] dark:text-white">
+      <header ref={headerRef} className="resident-header no-print">
         <div className="resident-header-inner">
           <Link to="/resident" className="resident-brand-link"><BooyLogo /></Link>
           <nav aria-label="Resident navigation" className="resident-nav">

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { CalendarPlus, ChevronLeft, ChevronRight, Filter, RotateCcw, Search } from 'lucide-react';
 import StatusBadge from '../components/StatusBadge';
+import AppointmentsCalendar from '../components/AppointmentsCalendar';
+import { calendarRange } from '../utils/appointmentCalendar';
 import useServiceQuery from '../hooks/useServiceQuery';
 import { getAppointments } from '../services/appointmentService';
 import {
@@ -23,11 +25,17 @@ export default function AppointmentsPage({
   const [riskFilter, setRiskFilter] = useState('All');
 
   const [dateFilter, setDateFilter] = useState(TODAY_ISO);
+  const [view, setView] = useState('Calendar');
+  const [calendarMode, setCalendarMode] = useState('Week');
+  const [calendarDate, setCalendarDate] = useState(TODAY_ISO);
+  const range = calendarRange(calendarDate, calendarMode);
   const [page, setPage] = useState(1);
   const pageSize = 15;
   const query = useServiceQuery(getAppointments, {
     search, purok: purokFilter, service: serviceFilter, status: statusFilter,
-    risk: riskFilter, date: dateFilter, page, pageSize,
+    risk: riskFilter,
+    ...(view === 'Table' ? { date: dateFilter, page, pageSize }
+      : { startDate: range.start, endDate: range.end }),
   });
   const appointments = query.data?.items || [];
   const total = query.data?.total || 0;
@@ -47,11 +55,19 @@ export default function AppointmentsPage({
     setStatusFilter('All');
     setRiskFilter('All');
     setDateFilter(TODAY_ISO);
+    setCalendarDate(TODAY_ISO);
     setPage(1);
   };
 
   return (
     <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-[#64748B]">Manage clinic visits and attendance across Puroks 1–7.</p>
+        <div className="appointment-period-toggle" aria-label="Appointments view">
+          {['Calendar', 'Table'].map((option) => <button type="button" key={option} aria-pressed={view === option}
+            onClick={() => setView(option)}>{option} view</button>)}
+        </div>
+      </div>
       {/* Search & Multi-Filter Solid Card */}
       <section className="solid-card p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -71,14 +87,14 @@ export default function AppointmentsPage({
               <RotateCcw className="w-3.5 h-3.5" />
               Reset Filters
             </button>
-            <button
+            {view === 'Table' && <button
               type="button"
               onClick={onOpenAssistedModal}
               className="min-h-[44px] px-4 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-bold inline-flex items-center gap-2"
             >
               <CalendarPlus className="w-4 h-4" />
               New / Assisted Booking
-            </button>
+            </button>}
           </div>
         </div>
 
@@ -151,7 +167,7 @@ export default function AppointmentsPage({
             ))}
           </select>
         </div>
-        <div className="flex flex-wrap items-end gap-3">
+        {view === 'Table' && <div className="flex flex-wrap items-end gap-3">
           <label className="text-xs font-semibold text-[#64748B] dark:text-slate-400">
             Appointment date (clear for all dates)
             <input type="date" aria-label="Filter by date" value={dateFilter}
@@ -166,11 +182,15 @@ export default function AppointmentsPage({
             className="min-h-[44px] px-4 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">
             Today
           </button>
-        </div>
+        </div>}
       </section>
 
       {/* Solid High-Contrast Table */}
-      <section className="solid-card overflow-hidden">
+      {view === 'Calendar' && <AppointmentsCalendar appointments={appointments} mode={calendarMode} anchor={calendarDate}
+        onModeChange={setCalendarMode} onAnchorChange={setCalendarDate} onOpenAssistedModal={onOpenAssistedModal}
+        onOpenPatientRecord={onOpenPatientRecord} onUpdateStatus={onUpdateStatus}
+        loading={query.loading} error={query.error} onRetry={query.retry} />}
+      {view === 'Table' && <section className="solid-card overflow-hidden">
         <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <p className="text-sm font-bold text-[#0F172A] dark:text-white">
             Showing {firstRow}–{lastRow} of {total} appointments
@@ -285,7 +305,7 @@ export default function AppointmentsPage({
             </button>
           </div>
         </nav>
-      </section>
+      </section>}
     </div>
   );
 }

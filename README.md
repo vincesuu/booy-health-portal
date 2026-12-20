@@ -247,3 +247,18 @@ The mock service fills missing dates with daily demo capacities (10 general,
 bookings, and notices. These are demo opening days; a backend can replace them
 with the clinic's actual operating calendar. Singular availability reads '1 slot
 left'. Existing databases expand their schedule without resetting records.
+
+## Frosted visual theme
+
+`src/styles/theme.css` provides shared surface and background tokens for resident,
+staff, and sign-in layouts. A static pale sky/cyan mesh becomes a muted navy/slate
+mesh in dark mode. Cards (including the legacy `solid-card` class), navigation,
+sidebars, and modals use 12px backdrop blur with 78% white or 72% navy surfaces.
+The default is a solid surface; an `@supports` rule enables transparency and blur
+only in supported browsers, including the WebKit-prefixed implementation.
+
+Form controls remain solid or near-solid. Primary actions and selected dates keep
+the solid `#1E56D4` blue. Nested cards and the calendar inside the booking card do
+not add another backdrop filter. Mobile filter trays use a near-solid surface,
+the mesh does not animate, and native dialog backdrops use a plain dimming veil.
+Category accents, large resident typography, and all existing interactions remain.

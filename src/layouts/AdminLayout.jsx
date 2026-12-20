@@ -21,6 +21,7 @@ export default function AdminLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notificationPanelOpen, setNotificationPanelOpen] = useState(false);
   const [bookingDate, setBookingDate] = useState(null);
+  const [bookingTime, setBookingTime] = useState(undefined);
   const [noticeEditor, setNoticeEditor] = useState(null);
   const [noticeToNotify, setNoticeToNotify] = useState(null);
   const notificationQuery = useServiceQuery(getNotifications);
@@ -34,7 +35,7 @@ export default function AdminLayout() {
   };
 
   return (
-    <div className="min-h-screen flex bg-[#F8FAFC] dark:bg-[#0B1220] text-[#0F172A] dark:text-[#F8FAFC]">
+    <div className="admin-workspace ambient-canvas min-h-screen flex text-[#0F172A] dark:text-[#F8FAFC]">
       <Sidebar role={staffSession.role} mobileOpen={mobileMenuOpen} onCloseMobile={() => setMobileMenuOpen(false)}
         onLogout={() => { logoutStaff(); navigate('/admin', { replace: true }); }} />
       <div className="flex-1 min-w-0 flex flex-col">
@@ -45,7 +46,10 @@ export default function AdminLayout() {
         <main className="flex-1 p-4 sm:p-6">
           <Outlet context={{
             onUpdateStatus: actions.onUpdateStatus, onMarkReminded: actions.onMarkReminded,
-            onOpenAssistedModal: (date) => setBookingDate(typeof date === 'string' ? date : TODAY_ISO),
+            onOpenAssistedModal: (date, timeSlot) => {
+              setBookingTime(typeof timeSlot === 'string' ? timeSlot : undefined);
+              setBookingDate(typeof date === 'string' ? date : TODAY_ISO);
+            },
             onOpenPatientRecord: (id) => navigate(`${STAFF_PAGES.patients.path}?resident=${encodeURIComponent(id)}`),
             onPostUnavailability: (options = {}) => setNoticeEditor(options),
             onNotifyAffected: setNoticeToNotify,
@@ -54,7 +58,7 @@ export default function AdminLayout() {
       </div>
       <ConfirmActionModal pendingAction={actions.pendingAction} onConfirm={actions.confirmAction}
         onCancel={actions.cancelAction} busy={actions.busy} />
-      {bookingDate && <StaffBookingDialog date={bookingDate} onClose={() => setBookingDate(null)} />}
+      {bookingDate && <StaffBookingDialog date={bookingDate} timeSlot={bookingTime} onClose={() => setBookingDate(null)} />}
       {noticeEditor && <UnavailabilityEditor {...noticeEditor} onClose={() => setNoticeEditor(null)}
         onSaved={(notice) => { setNoticeEditor(null); setNoticeToNotify(notice); showToast('Unavailability notice posted.'); }} />}
       {noticeToNotify && <NotifyAffectedResidentsModal notice={noticeToNotify} onClose={() => setNoticeToNotify(null)} />}

@@ -57,7 +57,7 @@ export default function LoginPage({ onLogin, darkMode, onToggleDarkMode }) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-[#F8FAFC] dark:bg-[#0B1220] px-4 py-6 sm:px-6">
+    <div className="ambient-canvas min-h-screen flex flex-col justify-between px-4 py-6 sm:px-6">
       {/* Top utility bar */}
       <div className="max-w-5xl w-full mx-auto flex flex-wrap gap-4 items-center justify-between">
         <BooyLogo subtitle="BHW & Admin Staff Portal" />

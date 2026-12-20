@@ -1,8 +1,10 @@
 @import "tailwindcss";
 @import "./styles/resident.css";
 @import "./styles/calendar.css";
+@import "./styles/theme.css";
+@import "./styles/workspace.css";
 
-/* Resident identity and accessible board styles live in styles/resident.css. */
+/* Resident glass surfaces and the scoped flat staff theme are imported above. */
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -97,33 +99,7 @@
   }
 }
 
-/* Subtle glassmorphism ONLY for sidebar, modals, and notification panel */
-.glass-panel {
-  background-color: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(226, 232, 240, 0.9);
-}
-
-.dark .glass-panel {
-  background-color: rgba(17, 24, 39, 0.78);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(51, 65, 85, 0.7);
-}
-
-/* Solid high-contrast cards & tables */
-.solid-card {
-  background-color: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  border-radius: 16px;
-}
-
-.dark .solid-card {
-  background-color: #111827;
-  border: 1px solid #1E293B;
-  border-radius: 16px;
-}
+/* Shared surface tokens, blur support, and solid fallbacks live in theme.css. */
 
 /* Print stylesheet for Daily Schedule & Reports */
 @media print {
