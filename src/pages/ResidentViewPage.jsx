@@ -14,9 +14,10 @@ import {
   XCircle,
 } from 'lucide-react';
 import StatusBadge from '../components/StatusBadge';
+import BookingCalendar from '../components/BookingCalendar';
 import useServiceQuery from '../hooks/useServiceQuery';
 import { getSlots, slotsLeft, timeSlotsLeft, slotBlockReason } from '../services/appointmentService';
-import { PUROKS, SERVICES, TIME_SLOTS, TODAY_ISO } from '../data/mockData';
+import { BOOKING_END_DATE, PUROKS, SERVICES, TIME_SLOTS, TODAY_ISO } from '../data/mockData';
 
 const STEPS = [
   { id: 1, label: 'Resident Info' },
@@ -33,6 +34,7 @@ export default function ResidentViewPage({
   getSlotsLeft,
   getTimeSlotRemaining,
   getBlockReason,
+  getDateAvailability,
   onCreateResidentBooking,
   onRescheduleAppointment,
   onRequestCancelAppointment,
@@ -68,7 +70,7 @@ export default function ResidentViewPage({
   const myAppointments = appointments;
 
   const upcomingDates = useMemo(
-    () => weekSchedule.filter((d) => d.date >= TODAY_ISO),
+    () => weekSchedule.filter((d) => d.date >= TODAY_ISO && d.date <= BOOKING_END_DATE),
     [weekSchedule]
   );
 
@@ -323,7 +325,7 @@ export default function ResidentViewPage({
                           remaining > 0 ? 'text-[#16A34A]' : 'text-[#DC2626]'
                         }`}
                       >
-                        {remaining} slots left on {date}
+                        {remaining} {remaining === 1 ? 'slot' : 'slots'} left on {date}
                       </span>
                     </button>
                   );
@@ -341,38 +343,14 @@ export default function ResidentViewPage({
                 <label className="block text-sm font-semibold text-[#0F172A] dark:text-slate-200 mb-2">
                   Select Date (Live Availability for {service})
                 </label>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {upcomingDates.map((d) => {
-                    const left = getSlotsLeft(d.date, service);
-                    const selected = date === d.date;
-                    return (
-                      <button
-                        key={d.date}
-                        type="button"
-                        disabled={left <= 0}
-                        title={getBlockReason(d.date, service) || undefined}
-                        onClick={() => setDate(d.date)}
-                        className={`min-h-[56px] p-3.5 rounded-xl border text-left transition ${
-                          selected
-                            ? 'border-[#2563EB] bg-[#2563EB]/10 ring-1 ring-[#2563EB]'
-                            : 'border-slate-200 dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-900/60'
-                        }`}
-                      >
-                        <p className="text-xs font-bold text-[#0F172A] dark:text-white">
-                          {d.dayLabel}
-                        </p>
-                        <p
-                          className={`text-xs font-semibold mt-1 ${
-                            left > 0 ? 'text-[#16A34A]' : 'text-[#DC2626]'
-                          }`}
-                        >
-                          {left} slots left
-                        </p>
-                        {getBlockReason(d.date, service) && <p className="text-xs text-red-600 dark:text-red-400 mt-1">{getBlockReason(d.date, service)}</p>}
-                      </button>
-                    );
-                  })}
-                </div>
+                <BookingCalendar value={date} service={service} getAvailability={getDateAvailability}
+                  onChange={(nextDate) => {
+                    setDate(nextDate);
+                    if (getTimeSlotRemaining(nextDate, timeSlot, service) <= 0) {
+                      const available = TIME_SLOTS.find((slot) => getTimeSlotRemaining(nextDate, slot, service) > 0);
+                      if (available) setTimeSlot(available);
+                    }
+                  }} />
               </div>
 
               <div>
@@ -408,7 +386,7 @@ export default function ResidentViewPage({
                               : 'text-[#16A34A] dark:text-green-400'
                           }`}
                         >
-                          {getBlockReason(date, service, slot) || (full ? '0 slots left' : `${slotRemaining} slots left`)}
+                          {getBlockReason(date, service, slot) || (full ? '0 slots left' : `${slotRemaining} ${slotRemaining === 1 ? 'slot' : 'slots'} left`)}
                         </div>
                       </button>
                     );
@@ -641,7 +619,7 @@ export default function ResidentViewPage({
                 >
                   {upcomingDates.map((d) => (
                     <option key={d.date} value={d.date} disabled={slotsLeft(rescheduleSlots.data, d.date, rescheduleTarget.service) <= 0}>
-                      {d.dayLabel} ({slotsLeft(rescheduleSlots.data, d.date, rescheduleTarget.service)} slots left)
+                      {d.dayLabel} ({slotsLeft(rescheduleSlots.data, d.date, rescheduleTarget.service)} {slotsLeft(rescheduleSlots.data, d.date, rescheduleTarget.service) === 1 ? 'slot' : 'slots'} left)
                     </option>
                   ))}
                 </select>

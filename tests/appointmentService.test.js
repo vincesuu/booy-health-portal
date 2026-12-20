@@ -305,8 +305,7 @@ test('event handoff handles unpublished, blocked, deleted, and out-of-Purok even
   const service = await freshService();
   const unpublished = await service.getAnnouncementBookingContext({ resident_id: resident.resident_id, announcement_id: 'ANN-2' });
   assert.equal(unpublished.valid, true);
-  assert.equal(unpublished.date, null);
-  assert.match(unpublished.message, /no published available clinic slot/);
+  assert.equal(unpublished.date, addDays(TODAY_ISO, 7));
   await service.createUnavailabilityNotice(blockPayload({ date: addDays(TODAY_ISO, 3), time_slot: 'All Day', service_type: 'Immunization' }), staff);
   assert.equal((await service.getAnnouncementBookingContext({ resident_id: resident.resident_id, announcement_id: 'ANN-1' })).date, null);
   await service.deleteAnnouncement('ANN-1', admin);
@@ -315,4 +314,36 @@ test('event handoff handles unpublished, blocked, deleted, and out-of-Purok even
   await service.updateAnnouncement('ANN-2', { target_puroks: ['Purok 2'] }, admin);
   assert.equal((await service.getAnnouncementBookingContext({ resident_id: resident.resident_id, announcement_id: 'ANN-2' })).valid, false);
   await assert.rejects(service.createAppointment(payload({ announcement_id: 'ANN-2' }), resident), /no longer available/);
+});
+
+test('rolling schedule includes every day through day 30 and rejects day 31 on save', async () => {
+  const service = await freshService();
+  const schedule = await service.getSchedule();
+  for (let offset = 0; offset <= 30; offset++) assert.ok(schedule.some((day) => day.date === addDays(TODAY_ISO, offset)));
+  const created = await service.createAppointment(payload({ date: addDays(TODAY_ISO, 30) }), resident);
+  assert.equal(created.date, addDays(TODAY_ISO, 30));
+  await assert.rejects(service.createAppointment(payload({ date: addDays(TODAY_ISO, 31) }), resident), /30 days/);
+  const date = addDays(TODAY_ISO, 20);
+  await service.adjustCapacity(date, 'General Consultation', 2, admin);
+  const reloaded = await loadService();
+  assert.equal((await reloaded.getSchedule()).find((day) => day.date === date).capacityByService['General Consultation'], 12);
+});
+
+test('calendar distinguishes partial notices, blocked dates, full services, and out-of-range days', async () => {
+  const service = await freshService();
+  const date = addDays(TODAY_ISO, 15);
+  await service.createUnavailabilityNotice(blockPayload({ date, service_type: 'General Consultation', time_slot: '09:00 AM' }), staff);
+  let availability = service.getDateAvailability(await service.getSlots(), date, 'General Consultation');
+  assert.equal(availability.status, 'available');
+  assert.match(availability.reason, /urgent community meeting/);
+  await service.createUnavailabilityNotice(blockPayload({ date, service_type: 'General Consultation', time_slot: 'All Day' }), staff);
+  assert.equal(service.getDateAvailability(await service.getSlots(), date, 'General Consultation').status, 'blocked');
+  assert.equal(service.getDateAvailability(await service.getSlots(), date, 'Immunization').status, 'available');
+  const fullDate = addDays(TODAY_ISO, 16);
+  await service.adjustCapacity(fullDate, 'General Consultation', -9, admin);
+  await service.createAppointment(payload({ date: fullDate }), resident);
+  availability = service.getDateAvailability(await service.getSlots(), fullDate, 'General Consultation');
+  assert.equal(availability.status, 'full');
+  assert.equal(availability.remaining, 0);
+  assert.equal(service.getDateAvailability(await service.getSlots(), addDays(TODAY_ISO, 31), 'General Consultation').status, 'outside');
 });

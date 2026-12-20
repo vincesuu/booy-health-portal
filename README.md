@@ -233,3 +233,17 @@ For Express/MySQL, enforce these role checks from server-authenticated staff IDs
 check blocks and capacity inside booking transactions, and make notification
 tracking unique by notice/appointment for each notice revision. Keep reasons and
 announcements within scheduling and community-event scope; no clinical records.
+
+## Resident 30-day calendar
+
+Step 3 uses a monthly calendar from today through day 30, inclusive. Prev/Next
+controls stay within the allowed months. Dates show available, full, blocked, and
+selected states with text/notice explanations. Partial-day notices leave the date
+selectable while disabling affected time slots. The service validates the same
+window again on save and rescheduling.
+
+The mock service fills missing dates with daily demo capacities (10 general,
+6 prenatal, 5 immunization, 4 follow-up) and retains saved Admin capacity changes,
+bookings, and notices. These are demo opening days; a backend can replace them
+with the clinic's actual operating calendar. Singular availability reads '1 slot
+left'. Existing databases expand their schedule without resetting records.

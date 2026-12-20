@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./styles/resident.css";
+@import "./styles/calendar.css";
 
 /* Resident identity and accessible board styles live in styles/resident.css. */
 

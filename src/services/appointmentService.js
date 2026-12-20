@@ -14,6 +14,8 @@ import {
   STAFF_MEMBERS,
   TIME_SLOTS,
   TODAY_ISO,
+  BOOKING_END_DATE,
+  generateUpcomingSchedule,
 } from '../data/mockData.js';
 
 const DATA_KEY = 'booyhealth.mock-data.v1';
@@ -65,6 +67,9 @@ function getDatabase() {
     database.announcements ??= structuredClone(INITIAL_ANNOUNCEMENTS);
     database.unavailability_notices ??= structuredClone(INITIAL_UNAVAILABILITY_NOTICES);
     database.notice_notifications ??= [];
+    const schedule = new Map(database.schedule.map((day) => [day.date, day]));
+    for (const day of generateUpcomingSchedule()) if (!schedule.has(day.date)) schedule.set(day.date, day);
+    database.schedule = [...schedule.values()].sort((a, b) => a.date.localeCompare(b.date));
   }
   return database;
 }
@@ -296,6 +301,7 @@ export function timeSlotsLeft(slots, date, timeSlot, service) {
 }
 
 function assertAvailable(date, service, timeSlot, excludeId) {
+  if (date < TODAY_ISO || date > BOOKING_END_DATE) throw new Error('Please choose a date from today through 30 days ahead.');
   const blocks = matchingNotices(date, service, timeSlot);
   if (blocks.length) throw new Error(`Booking unavailable: ${blocks.map((notice) => notice.reason).join(' · ')}`);
   const data = getDatabase();
@@ -684,6 +690,20 @@ function matchingNotices(date, service, timeSlot) {
 export function slotBlockReason(slots, date, service, timeSlot) {
   return (slots?.notices || []).filter((notice) => noticeMatches(notice, date, service, timeSlot))
     .map((notice) => notice.reason).join(' · ');
+}
+
+export function getDateAvailability(slots, date, service) {
+  if (date < TODAY_ISO || date > BOOKING_END_DATE) return { status: 'outside', remaining: 0, reason: 'Outside the 30-day booking window.' };
+  const notices = (slots?.notices || []).filter((notice) => notice.date === date &&
+    (notice.service_type === 'All' || notice.service_type === service));
+  const reason = [...new Set(notices.map((notice) => notice.reason))].join(' · ');
+  const blocked = Boolean(slotBlockReason(slots, date, service)) ||
+    TIME_SLOTS.every((slot) => Boolean(slotBlockReason(slots, date, service, slot)));
+  const capacity = slotsLeft(slots, date, service);
+  const times = TIME_SLOTS.reduce((sum, slot) => sum + timeSlotsLeft(slots, date, slot, service), 0);
+  const remaining = Math.min(capacity, times);
+  return { status: blocked ? 'blocked' : remaining > 0 ? 'available' : 'full', remaining,
+    reason: reason || (remaining > 0 ? '' : 'All slots are full for this service.') };
 }
 
 function noticeFields(payload) {

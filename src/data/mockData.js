@@ -1,6 +1,18 @@
 import { addDays, dayLabel, localDate } from '../utils/date.js';
 
 export const TODAY_ISO = localDate();
+export const BOOKING_WINDOW_DAYS = 30;
+export const BOOKING_END_DATE = addDays(TODAY_ISO, BOOKING_WINDOW_DAYS);
+
+// Daily demo capacity. Existing saved Admin adjustments take precedence.
+export function generateUpcomingSchedule() {
+  return Array.from({ length: BOOKING_WINDOW_DAYS + 1 }, (_, offset) => {
+    const date = addDays(TODAY_ISO, offset);
+    return { date, dayLabel: dayLabel(date), capacityByService: {
+      'General Consultation': 10, 'Prenatal/Maternal': 6, Immunization: 5, 'Follow-up': 4,
+    } };
+  });
+}
 
 export const ANNOUNCEMENT_CATEGORIES = ['Vaccination', 'Free Tuli', 'General Advisory', 'Schedule Notice'];
 export const NOTICE_TYPES = ['Advance Notice', 'Sudden Errand / Urgent'];

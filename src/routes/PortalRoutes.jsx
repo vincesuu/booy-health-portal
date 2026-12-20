@@ -43,6 +43,7 @@ export function ResidentPortalRoute() {
       getSlotsLeft={(date, name) => service.slotsLeft(slots, date, name)}
       getTimeSlotRemaining={(date, slot, name) => service.timeSlotsLeft(slots, date, slot, name)}
       getBlockReason={(date, name, slot) => service.slotBlockReason(slots, date, name, slot)}
+      getDateAvailability={(date, name) => service.getDateAvailability(slots, date, name)}
       onCreateResidentBooking={createResidentBooking} {...actions} />
     </>
   )}</QueryState>;
